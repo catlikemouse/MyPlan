@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MyPlan.Mobile.ViewModels"
+             xmlns:models="clr-namespace:MyPlan.Mobile.Models"
+             x:Class="MyPlan.Mobile.Views.MainPage"
+             Title="我的计划">
+
+    <ContentPage.BindingContext>
+        <vm:MainViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="10">
+        <!-- 添加新计划区域 -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10" Padding="10" BackgroundColor="#F5F5F5">
+            <Label Text="添加新计划" FontSize="18" FontAttributes="Bold" />
+
+            <Entry Placeholder="标题"
+                   Text="{Binding NewPlanTitle}"
+                   FontSize="16" />
+
+            <Editor Placeholder="内容"
+                    Text="{Binding NewPlanContent}"
+                    HeightRequest="100"
+                    FontSize="14" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="优先级:" VerticalOptions="Center" />
+                <Picker x:Name="PriorityPicker"
+                        SelectedIndex="{Binding NewPlanPriority}"
+                        WidthRequest="100">
+                    <Picker.Items>
+                        <x:String>低</x:String>
+                        <x:String>中</x:String>
+                        <x:String>高</x:String>
+                    </Picker.Items>
+                </Picker>
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="分类:" VerticalOptions="Center" />
+                <Picker SelectedIndex="{Binding SelectedCategoryIndex}"
+                        ItemsSource="{Binding Categories}"
+                        ItemDisplayBinding="{Binding Name}"
+                        WidthRequest="150" />
+            </HorizontalStackLayout>
+
+            <Button Text="创建计划"
+                    Command="{Binding CreatePlanCommand}"
+                    BackgroundColor="#512BD4"
+                    TextColor="White"
+                    CornerRadius="5" />
+        </VerticalStackLayout>
+
+        <!-- 搜索和过滤区域 -->
+        <VerticalStackLayout Grid.Row="1" Spacing="5" Padding="5,5,5,0">
+            <SearchBar Placeholder="搜索计划标题或内容..."
+                       Text="{Binding SearchText}"
+                       SearchCommand="{Binding ApplyFilterCommand}"
+                       TextChanged="OnSearchTextChanged" />
+            <HorizontalStackLayout Spacing="8" Padding="0,3,0,3">
+                <Label Text="状态:" VerticalOptions="Center" FontSize="12" />
+                <Picker SelectedIndex="{Binding FilterStatusIndex}"
+                        WidthRequest="90" FontSize="12">
+                    <Picker.Items>
+                        <x:String>全部</x:String>
+                        <x:String>未完成</x:String>
+                        <x:String>已完成</x:String>
+                    </Picker.Items>
+                </Picker>
+                <Label Text="优先级:" VerticalOptions="Center" FontSize="12" />
+                <Picker SelectedIndex="{Binding FilterPriorityIndex}"
+                        WidthRequest="80" FontSize="12">
+                    <Picker.Items>
+                        <x:String>全部</x:String>
+                        <x:String>低</x:String>
+                        <x:String>中</x:String>
+                        <x:String>高</x:String>
+                    </Picker.Items>
+                </Picker>
+                <Button Text="筛选"
+                        Command="{Binding ApplyFilterCommand}"
+                        BackgroundColor="#512BD4"
+                        TextColor="White"
+                        CornerRadius="5"
+                        FontSize="12"
+                        Padding="10,5" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- 计划列表 -->
+        <RefreshView Grid.Row="2"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding LoadPlansCommand}">
+            <CollectionView ItemsSource="{Binding Plans}"
+                           Margin="0,10,0,0">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center"
+                                       VerticalOptions="Center">
+                        <Label Text="暂无计划"
+                              FontSize="16"
+                              TextColor="Gray" />
+                        <Label Text="下拉刷新"
+                              FontSize="14"
+                              TextColor="Gray"
+                              Margin="0,5,0,0" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:PlanItem">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="删除"
+                                             BackgroundColor="Red"
+                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=DeletePlanCommand}"
+                                             CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Frame Padding="15"
+                                  Margin="5"
+                                  BackgroundColor="White"
+                                  BorderColor="LightGray"
+                                  CornerRadius="10">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=OpenPlanDetailCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                        <HorizontalStackLayout Spacing="10">
+                                            <Label Text="{Binding Title}"
+                                                  FontSize="16"
+                                                  FontAttributes="Bold"
+                                                  TextDecorations="{Binding IsCompleted, Converter={StaticResource CompletedToTextDecorationConverter}}"
+                                                  VerticalOptions="Center" />
+                                            <Border BackgroundColor="{Binding PriorityColor}"
+                                                   Padding="5,2"
+                                                   StrokeThickness="0"
+                                                   StrokeShape="RoundRectangle 5">
+                                                <Label Text="{Binding PriorityText}"
+                                                      FontSize="10"
+                                                      TextColor="White"
+                                                      FontAttributes="Bold" />
+                                            </Border>
+                                            <Border BackgroundColor="#E0E0E0"
+                                                   Padding="5,2"
+                                                   StrokeThickness="0"
+                                                   StrokeShape="RoundRectangle 5">
+                                                <Label Text="{Binding Category}"
+                                                      FontSize="10"
+                                                      TextColor="#555555" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+
+                                        <Label Text="{Binding Content}"
+                                              FontSize="14"
+                                              TextColor="Gray"
+                                              LineBreakMode="TailTruncation"
+                                              MaxLines="2" />
+
+                                        <Label Text="{Binding CreatedAt, StringFormat='创建时间: {0:yyyy-MM-dd HH:mm}'}"
+                                              FontSize="12"
+                                              TextColor="LightGray" />
+                                    </VerticalStackLayout>
+
+                                    <CheckBox Grid.Column="1"
+                                            IsChecked="{Binding IsCompleted}"
+                                            VerticalOptions="Center">
+                                        <CheckBox.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ToggleCompletedCommand}"
+                                                                CommandParameter="{Binding .}" />
+                                        </CheckBox.GestureRecognizers>
+                                    </CheckBox>
+                                </Grid>
+                            </Frame>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+
+</ContentPage>

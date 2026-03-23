@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MyPlan.Mobile.ViewModels"
+             x:Class="MyPlan.Mobile.Views.PlanDetailPage"
+             Title="编辑计划">
+
+    <ContentPage.BindingContext>
+        <vm:PlanDetailViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <!-- Title -->
+            <Label Text="标题" FontAttributes="Bold" />
+            <Entry Text="{Binding Title}"
+                   Placeholder="请输入标题"
+                   FontSize="16" />
+
+            <!-- Content -->
+            <Label Text="内容" FontAttributes="Bold" />
+            <Editor Text="{Binding Content}"
+                    Placeholder="请输入内容（可选）"
+                    HeightRequest="120"
+                    FontSize="14" />
+
+            <!-- Priority -->
+            <Label Text="优先级" FontAttributes="Bold" />
+            <Picker SelectedIndex="{Binding PriorityIndex}">
+                <Picker.Items>
+                    <x:String>低</x:String>
+                    <x:String>中</x:String>
+                    <x:String>高</x:String>
+                </Picker.Items>
+            </Picker>
+
+            <!-- Category -->
+            <Label Text="分类" FontAttributes="Bold" />
+            <Picker SelectedIndex="{Binding SelectedCategoryIndex}"
+                    ItemsSource="{Binding Categories}"
+                    ItemDisplayBinding="{Binding Name}" />
+
+            <!-- Due Date -->
+            <Label Text="截止日期" FontAttributes="Bold" />
+            <HorizontalStackLayout Spacing="10">
+                <CheckBox IsChecked="{Binding HasDueDate}" />
+                <Label Text="设置截止日期" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <DatePicker Date="{Binding DueDate}"
+                        IsVisible="{Binding HasDueDate}"
+                        Format="yyyy-MM-dd" />
+
+            <!-- Buttons -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,10,0,0">
+                <Button Grid.Column="0"
+                        Text="取消"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="#E0E0E0"
+                        TextColor="Black"
+                        CornerRadius="8" />
+                <Button Grid.Column="1"
+                        Text="保存"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="#512BD4"
+                        TextColor="White"
+                        CornerRadius="8"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBoolConverter}}" />
+            </Grid>
+
+            <!-- AI Suggestions -->
+            <BoxView HeightRequest="1" BackgroundColor="#E0E0E0" Margin="0,10,0,5"
+                     IsVisible="{Binding HasAiSuggestions}" />
+            <Label Text="AI 智能建议" FontAttributes="Bold" FontSize="16"
+                   IsVisible="{Binding HasAiSuggestions}" />
+            <CollectionView ItemsSource="{Binding AiSuggestions}"
+                            IsVisible="{Binding HasAiSuggestions}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BackgroundColor="{Binding PriorityColor}" BorderColor="Transparent"
+                               CornerRadius="8" Padding="10" Margin="0,3">
+                            <Label Text="{Binding Message}" TextColor="White" FontSize="13" />
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- SubTasks -->
+            <BoxView HeightRequest="1" BackgroundColor="#E0E0E0" Margin="0,10,0,5" />
+            <Label Text="子任务" FontAttributes="Bold" FontSize="16" />
+
+            <Label>
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="进度: " />
+                        <Span Text="{Binding CompletedSubTasks}" FontAttributes="Bold" />
+                        <Span Text=" / " />
+                        <Span Text="{Binding TotalSubTasks}" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+
+            <!-- Add SubTask -->
+            <HorizontalStackLayout Spacing="8">
+                <Entry Text="{Binding NewSubTaskTitle}"
+                       Placeholder="添加子任务..."
+                       HorizontalOptions="FillAndExpand"
+                       ReturnCommand="{Binding AddSubTaskCommand}" />
+                <Button Text="+"
+                        Command="{Binding AddSubTaskCommand}"
+                        BackgroundColor="#512BD4"
+                        TextColor="White"
+                        CornerRadius="5"
+                        WidthRequest="40" />
+            </HorizontalStackLayout>
+
+            <!-- SubTask List -->
+            <CollectionView ItemsSource="{Binding SubTasks}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,5" ColumnSpacing="8">
+                            <CheckBox Grid.Column="0"
+                                      IsChecked="{Binding IsCompleted}">
+                                <CheckBox.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PlanDetailViewModel}}, Path=ToggleSubTaskCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                </CheckBox.GestureRecognizers>
+                            </CheckBox>
+                            <Label Grid.Column="1"
+                                   Text="{Binding Title}"
+                                   VerticalOptions="Center"
+                                   TextDecorations="{Binding IsCompleted, Converter={StaticResource CompletedToTextDecorationConverter}}" />
+                            <Button Grid.Column="2"
+                                    Text="✕"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PlanDetailViewModel}}, Path=DeleteSubTaskCommand}"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#999"
+                                    FontSize="12"
+                                    Padding="5,0" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

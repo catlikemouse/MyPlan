@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MyPlan.Mobile.ViewModels"
+             x:Class="MyPlan.Mobile.Views.StatisticsPage"
+             Title="统计分析">
+
+    <ContentPage.BindingContext>
+        <vm:StatisticsViewModel />
+    </ContentPage.BindingContext>
+
+    <RefreshView IsRefreshing="{Binding IsLoading}"
+                 Command="{Binding LoadStatisticsCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="15" Spacing="15">
+
+                <!-- Overview Cards -->
+                <Label Text="总览" FontSize="18" FontAttributes="Bold" />
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                    <!-- Total -->
+                    <Frame Grid.Row="0" Grid.Column="0" BackgroundColor="#512BD4" BorderColor="Transparent" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="总计划" TextColor="White" FontSize="12" />
+                            <Label Text="{Binding TotalPlans}" TextColor="White" FontSize="28" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Completed -->
+                    <Frame Grid.Row="0" Grid.Column="1" BackgroundColor="#4ECDC4" BorderColor="Transparent" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="已完成" TextColor="White" FontSize="12" />
+                            <Label Text="{Binding CompletedPlans}" TextColor="White" FontSize="28" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Pending -->
+                    <Frame Grid.Row="1" Grid.Column="0" BackgroundColor="#FF6B6B" BorderColor="Transparent" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="待完成" TextColor="White" FontSize="12" />
+                            <Label Text="{Binding PendingPlans}" TextColor="White" FontSize="28" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Completion Rate -->
+                    <Frame Grid.Row="1" Grid.Column="1" BackgroundColor="#95E1D3" BorderColor="Transparent" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="完成率" TextColor="White" FontSize="12" />
+                            <Label Text="{Binding CompletionRateText}" TextColor="White" FontSize="28" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </Grid>
+
+                <!-- Alerts -->
+                <Frame BackgroundColor="#FFF3CD" BorderColor="#FFC107" CornerRadius="8" Padding="12"
+                       IsVisible="{Binding OverduePlans, Converter={StaticResource GreaterThanZeroConverter}}">
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="⚠ 逾期计划: " FontAttributes="Bold" />
+                                <Span Text="{Binding OverduePlans}" TextColor="Red" FontAttributes="Bold" />
+                                <Span Text=" 个" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Frame>
+
+                <Frame BackgroundColor="#D4EDDA" BorderColor="#28A745" CornerRadius="8" Padding="12"
+                       IsVisible="{Binding DueTodayPlans, Converter={StaticResource GreaterThanZeroConverter}}">
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="📅 今日到期: " FontAttributes="Bold" />
+                                <Span Text="{Binding DueTodayPlans}" TextColor="Green" FontAttributes="Bold" />
+                                <Span Text=" 个" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Frame>
+
+                <!-- By Category -->
+                <Label Text="按分类" FontSize="16" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding CategoryStats}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto" Padding="5,8">
+                                <Label Grid.Column="0" Text="{Binding Name}" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Count}" FontAttributes="Bold" TextColor="#512BD4" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- By Priority -->
+                <Label Text="按优先级" FontSize="16" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding PriorityStats}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto" Padding="5,8">
+                                <Label Grid.Column="0" Text="{Binding Level}" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Count}" FontAttributes="Bold" TextColor="#512BD4" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- High Priority Warning -->
+                <Frame BackgroundColor="#FFE5E5" BorderColor="#FF6B6B" CornerRadius="8" Padding="12"
+                       IsVisible="{Binding HighPriorityPending, Converter={StaticResource GreaterThanZeroConverter}}">
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="🔴 高优先级待完成: " FontAttributes="Bold" />
+                                <Span Text="{Binding HighPriorityPending}" TextColor="Red" FontAttributes="Bold" />
+                                <Span Text=" 个" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+
+</ContentPage>
