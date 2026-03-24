@@ -58,8 +58,4 @@ obj/
 
 # APK files
 *.apk
-
-# Visual Studio
-*.user
-*.suo
-.vs/
+!release/*.apk
