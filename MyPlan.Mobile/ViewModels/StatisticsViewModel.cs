@@ -38,6 +38,12 @@ public partial class StatisticsViewModel : ObservableObject
     private ObservableCollection<PriorityStat> priorityStats = new();
 
     [ObservableProperty]
+    private ObservableCollection<ChartItem> categoryChartData = new();
+
+    [ObservableProperty]
+    private ObservableCollection<ChartItem> priorityChartData = new();
+
+    [ObservableProperty]
     private bool isLoading;
 
     [ObservableProperty]
@@ -67,15 +73,39 @@ public partial class StatisticsViewModel : ObservableObject
                 CompletionRateText = $"{stats.CompletionRate:F1}%";
 
                 CategoryStats.Clear();
+                CategoryChartData.Clear();
+                int maxCat = stats.ByCategory.Values.Count > 0 ? stats.ByCategory.Values.Max() : 1;
                 foreach (var kv in stats.ByCategory)
                 {
                     CategoryStats.Add(new CategoryStat { Name = kv.Key, Count = kv.Value });
+                    CategoryChartData.Add(new ChartItem
+                    {
+                        Name = kv.Key,
+                        Count = kv.Value,
+                        Ratio = maxCat > 0 ? (double)kv.Value / maxCat : 0,
+                        Color = Color.FromArgb("#512BD4")
+                    });
                 }
 
                 PriorityStats.Clear();
+                PriorityChartData.Clear();
+                int maxPri = stats.ByPriority.Values.Count > 0 ? stats.ByPriority.Values.Max() : 1;
+                var priorityColors = new Dictionary<string, Color>
+                {
+                    ["高"] = Colors.Red,
+                    ["中"] = Colors.Orange,
+                    ["低"] = Colors.Gray
+                };
                 foreach (var kv in stats.ByPriority)
                 {
                     PriorityStats.Add(new PriorityStat { Level = kv.Key, Count = kv.Value });
+                    PriorityChartData.Add(new ChartItem
+                    {
+                        Name = kv.Key,
+                        Count = kv.Value,
+                        Ratio = maxPri > 0 ? (double)kv.Value / maxPri : 0,
+                        Color = priorityColors.TryGetValue(kv.Key, out var c) ? c : Colors.Gray
+                    });
                 }
             }
         }
@@ -96,4 +126,12 @@ public class PriorityStat
 {
     public string Level { get; set; } = string.Empty;
     public int Count { get; set; }
+}
+
+public class ChartItem
+{
+    public string Name { get; set; } = string.Empty;
+    public int Count { get; set; }
+    public double Ratio { get; set; }
+    public Color Color { get; set; } = Colors.Gray;
 }

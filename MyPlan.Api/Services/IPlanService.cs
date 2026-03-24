@@ -13,4 +13,5 @@ public interface IPlanService
     Task<PlanItem?> ToggleCompletedAsync(int id);
     Task<PlanItem?> UpdatePriorityAsync(int id, int priority);
     Task<PlanItem?> UpdateDueDateAsync(int id, string? dueDate);
+    Task<IEnumerable<PlanItem>> GetUpcomingRemindersAsync();
 }

@@ -109,6 +109,15 @@ public class DatabaseInitializer
             connection.Execute("PRAGMA user_version = 4");
         }
 
+        // Migration v5: Add ReminderEnabled and ReminderTime columns
+        if (version < 5)
+        {
+            _logger.LogInformation("Running migration v5: Adding Reminder columns");
+            connection.Execute("ALTER TABLE PlanItems ADD COLUMN ReminderEnabled INTEGER NOT NULL DEFAULT 0");
+            connection.Execute("ALTER TABLE PlanItems ADD COLUMN ReminderTime TEXT");
+            connection.Execute("PRAGMA user_version = 5");
+        }
+
         if (!dbExists)
         {
             _logger.LogInformation("SQLite database created at: {DbPath}", dbPath);

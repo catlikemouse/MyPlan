@@ -342,6 +342,19 @@ app.MapGet("/api/statistics", async (IStatisticsService statisticsService, DateT
     Description = "获取指定时间范围的计划统计数据"
 });
 
+// Reminder endpoints
+app.MapGet("/api/plans/reminders/upcoming", async (IPlanService planService) =>
+{
+    var items = await planService.GetUpcomingRemindersAsync();
+    return Results.Ok(items);
+})
+.WithName("GetUpcomingReminders")
+.WithOpenApi(operation => new(operation)
+{
+    Summary = "获取即将到期提醒",
+    Description = "获取 24 小时内到期且已启用提醒的计划"
+});
+
 // AI suggestion endpoints
 app.MapGet("/api/plans/{id:int}/ai-suggestions", async (int id, IAiService aiService) =>
 {

@@ -18,7 +18,7 @@ public class PlanService : IPlanService
     {
         using var connection = new SqliteConnection(_connectionString);
         const string sql = """
-            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate
+            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime
             FROM PlanItems
             ORDER BY Id DESC;
             """;
@@ -76,7 +76,7 @@ public class PlanService : IPlanService
     {
         using var connection = new SqliteConnection(_connectionString);
         const string sql = """
-            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate
+            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime
             FROM PlanItems
             WHERE Id = @Id;
             """;
@@ -98,12 +98,14 @@ public class PlanService : IPlanService
             AiFeedback = input.AiFeedback ?? string.Empty,
             Priority = input.Priority == 0 ? 2 : input.Priority,
             Category = string.IsNullOrWhiteSpace(input.Category) ? "未分类" : input.Category,
-            DueDate = input.DueDate
+            DueDate = input.DueDate,
+            ReminderEnabled = input.ReminderEnabled,
+            ReminderTime = input.ReminderTime
         };
 
         const string sql = """
-            INSERT INTO PlanItems (Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate)
-            VALUES (@Title, @Content, @CreatedAt, @IsCompleted, @AiFeedback, @Priority, @Category, @DueDate);
+            INSERT INTO PlanItems (Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime)
+            VALUES (@Title, @Content, @CreatedAt, @IsCompleted, @AiFeedback, @Priority, @Category, @DueDate, @ReminderEnabled, @ReminderTime);
             SELECT last_insert_rowid();
             """;
 
@@ -128,7 +130,9 @@ public class PlanService : IPlanService
             AiFeedback = input.AiFeedback ?? string.Empty,
             Priority = input.Priority == 0 ? 2 : input.Priority,
             Category = string.IsNullOrWhiteSpace(input.Category) ? "未分类" : input.Category,
-            DueDate = input.DueDate
+            DueDate = input.DueDate,
+            ReminderEnabled = input.ReminderEnabled,
+            ReminderTime = input.ReminderTime
         };
 
         const string sql = """
@@ -140,7 +144,9 @@ public class PlanService : IPlanService
                 AiFeedback = @AiFeedback,
                 Priority = @Priority,
                 Category = @Category,
-                DueDate = @DueDate
+                DueDate = @DueDate,
+                ReminderEnabled = @ReminderEnabled,
+                ReminderTime = @ReminderTime
             WHERE Id = @Id;
             """;
 
@@ -173,7 +179,7 @@ public class PlanService : IPlanService
         }
 
         const string selectSql = """
-            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate
+            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime
             FROM PlanItems
             WHERE Id = @Id;
             """;
@@ -197,7 +203,7 @@ public class PlanService : IPlanService
         }
 
         const string selectSql = """
-            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate
+            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime
             FROM PlanItems
             WHERE Id = @Id;
             """;
@@ -221,11 +227,29 @@ public class PlanService : IPlanService
         }
 
         const string selectSql = """
-            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate
+            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime
             FROM PlanItems
             WHERE Id = @Id;
             """;
         return await connection.QuerySingleAsync<PlanItem>(selectSql, new { Id = id });
+    }
+
+    public async Task<IEnumerable<PlanItem>> GetUpcomingRemindersAsync()
+    {
+        using var connection = new SqliteConnection(_connectionString);
+        var now = DateTimeOffset.UtcNow.ToString("O");
+        var in24h = DateTimeOffset.UtcNow.AddHours(24).ToString("O");
+        const string sql = """
+            SELECT Id, Title, Content, CreatedAt, IsCompleted, AiFeedback, Priority, Category, DueDate, ReminderEnabled, ReminderTime
+            FROM PlanItems
+            WHERE ReminderEnabled = 1
+              AND IsCompleted = 0
+              AND DueDate IS NOT NULL
+              AND DueDate >= @Now
+              AND DueDate <= @In24h
+            ORDER BY DueDate ASC;
+            """;
+        return await connection.QueryAsync<PlanItem>(sql, new { Now = now, In24h = in24h });
     }
 }
 

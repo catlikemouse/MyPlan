@@ -11,4 +11,6 @@ public class PlanItem
     public int Priority { get; set; } = 2; // 1=Low, 2=Medium, 3=High
     public string Category { get; set; } = "未分类";
     public string? DueDate { get; set; }
+    public bool ReminderEnabled { get; set; }
+    public string? ReminderTime { get; set; }
 }

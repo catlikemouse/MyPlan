@@ -241,4 +241,18 @@ public class PlanApiService
             return null;
         }
     }
+
+    public async Task<List<PlanItem>> GetUpcomingRemindersAsync()
+    {
+        try
+        {
+            var response = await _httpClient.GetFromJsonAsync<List<PlanItem>>("/api/plans/reminders/upcoming");
+            return response ?? new List<PlanItem>();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"获取提醒失败: {ex.Message}");
+            return new List<PlanItem>();
+        }
+    }
 }

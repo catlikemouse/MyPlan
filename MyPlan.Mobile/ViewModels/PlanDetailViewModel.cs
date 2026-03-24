@@ -39,6 +39,12 @@ public partial class PlanDetailViewModel : ObservableObject
     private bool hasDueDate;
 
     [ObservableProperty]
+    private bool reminderEnabled;
+
+    [ObservableProperty]
+    private TimeSpan reminderTime = new TimeSpan(9, 0, 0);
+
+    [ObservableProperty]
     private bool isBusy;
 
     [ObservableProperty]
@@ -80,6 +86,10 @@ public partial class PlanDetailViewModel : ObservableObject
             DueDate = DateTime.Today.AddDays(7);
             HasDueDate = false;
         }
+
+        ReminderEnabled = plan.ReminderEnabled;
+        if (!string.IsNullOrEmpty(plan.ReminderTime) && TimeSpan.TryParse(plan.ReminderTime, out var rt))
+            ReminderTime = rt;
 
         var categoryList = await _apiService.GetAllCategoriesAsync();
         Categories.Clear();
@@ -192,7 +202,9 @@ public partial class PlanDetailViewModel : ObservableObject
                 IsCompleted = _originalPlan?.IsCompleted ?? false,
                 AiFeedback = _originalPlan?.AiFeedback ?? string.Empty,
                 CreatedAt = _originalPlan?.CreatedAt ?? DateTimeOffset.UtcNow.ToString("O"),
-                DueDate = HasDueDate ? DueDate?.ToString("O") : null
+                DueDate = HasDueDate ? DueDate?.ToString("O") : null,
+                ReminderEnabled = ReminderEnabled,
+                ReminderTime = ReminderEnabled ? ReminderTime.ToString() : null
             };
 
             var success = await _apiService.UpdatePlanAsync(PlanId, updatedPlan);
